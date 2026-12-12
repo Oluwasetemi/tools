@@ -25,7 +25,7 @@ After any code change, run `bun run build` to verify TypeScript compiles. There 
 
 Copy `.env.example` to `.env` and fill in:
 
-- `VITE_DATABASE_URL` — Neon PostgreSQL connection string
+- `DATABASE_URL` — Neon PostgreSQL connection string. Server-only: never give secrets a `VITE_` prefix or read them via `import.meta.env` — Vite inlines those into the public browser bundle
 - `VITE_PARTYKIT_HOST` — PartyKit host (`localhost:1999` dev, `tools.oluwasetemi.partykit.dev` prod)
 - `INTERNAL_API_SECRET` — Shared secret for PartyKit → app internal API calls
 - `APP_URL` — App base URL used by PartyKit (`http://localhost:3000` dev)
