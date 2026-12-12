@@ -1,3 +1,4 @@
+import '@tanstack/react-start/server-only'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import * as schema from './schema'
@@ -8,14 +9,13 @@ let _db: ReturnType<typeof drizzle> | null = null
 export const getDb = () => {
   if (_db) return _db
 
-  // import.meta.env is injected by Vite for both client and SSR bundles;
-  // process.env works in plain Node (e.g. scripts, tests).
-  const connectionString
-    = (import.meta.env?.VITE_DATABASE_URL as string | undefined)
-    ?? process.env.VITE_DATABASE_URL
+  // Server-only secret: read from process.env, never import.meta.env.
+  // A VITE_-prefixed variable (or any import.meta.env read) is inlined into the
+  // browser bundle at build time, which would publish the database password.
+  const connectionString = process.env.DATABASE_URL
 
   if (!connectionString) {
-    throw new Error('VITE_DATABASE_URL environment variable is not set')
+    throw new Error('DATABASE_URL environment variable is not set')
   }
 
   const pool = new Pool({
@@ -31,5 +31,5 @@ export const db = new Proxy({} as ReturnType<typeof drizzle>, {
   get(_target, prop) {
     const dbInstance = getDb()
     return (dbInstance as any)[prop]
-  }
+  },
 })

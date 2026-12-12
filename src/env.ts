@@ -1,7 +1,7 @@
 import { z } from 'zod/v4'
 
 const EnvSchema = z.object({
-  VITE_DATABASE_URL: z.string().url('VITE_DATABASE_URL must be a valid URL'),
+  DATABASE_URL: z.string().url('DATABASE_URL must be a valid URL').optional(),
   VITE_PARTYKIT_HOST: z.string().optional(),
 })
 

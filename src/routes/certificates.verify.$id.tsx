@@ -1,3 +1,4 @@
+import { createServerFn } from '@tanstack/react-start'
 import { createFileRoute } from '@tanstack/react-router'
 import { eq } from 'drizzle-orm'
 import { db } from '@/db'
@@ -16,7 +17,9 @@ interface CertData {
   instructorName: string
 }
 
-async function getCertData(id: string): Promise<CertData | null> {
+const getCertData = createServerFn({ method: 'GET' })
+  .inputValidator((id: string) => id)
+  .handler(async ({ data: id }): Promise<CertData | null> => {
   const [cert] = await db.select().from(certificates).where(eq(certificates.id, id)).limit(1)
   if (!cert) return null
 
@@ -37,7 +40,7 @@ async function getCertData(id: string): Promise<CertData | null> {
     logoUrl: issuer.logoUrl,
     instructorName: issuer.instructorName,
   }
-}
+  })
 
 function CertificateVerifyPage() {
   const { cert } = Route.useLoaderData()
@@ -160,7 +163,7 @@ function CertificateVerifyPage() {
 
 export const Route = createFileRoute('/certificates/verify/$id')({
   loader: async ({ params }) => {
-    const cert = await getCertData(params.id)
+    const cert = await getCertData({ data: params.id })
     return { cert }
   },
   head: ({ loaderData }) => ({
